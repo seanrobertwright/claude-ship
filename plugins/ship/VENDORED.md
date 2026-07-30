@@ -12,8 +12,13 @@ than a self-review.
 | `commands/execution-report.md` | Phase 2 | `lril` command set |
 | `commands/prp-review.md` | Phase 6 | `lril` command set |
 
-Source on the author's machine: `~/.claude/skills/lril/commands/`. The `lril` set is described in its
-own manifest as deriving from the Dynamous *claude-code-second-brain* workshop.
+**Upstream now lives in this repository**, at [`plugins/lril/commands/`](../lril/commands/) — the full
+`lril` set ships as the second plugin in this marketplace. That makes the drift below *visible*: it is
+a `diff` between two paths in one checkout, not a comparison against a machine-local directory that
+may itself have moved on.
+
+Original source on the author's machine: `~/.claude/skills/lril/commands/`. The `lril` set is
+described in its own manifest as deriving from the Dynamous *claude-code-second-brain* workshop.
 
 > **Before making this repository public**, confirm the redistribution terms of that workshop
 > material. Vendoring into a private repo for your own use is a different question from publishing
@@ -48,19 +53,24 @@ exactly why the three hardcoded paths above were lifted out.
 
 ## Re-syncing
 
-```bash
-SRC=~/.claude/skills/lril/commands
-DST=./commands
+Both sides are in this repo, so this runs from the repo root with no external checkout:
 
-# 1. See what actually diverged, ignoring the namespace rewrite
+```bash
+SRC=plugins/lril/commands          # upstream, in-repo
+DST=plugins/ship/commands          # the vendored copies
+
+# 1. See what actually diverged, ignoring the namespace rewrite and the provenance header
 for f in commit code-review code-review-fix execution-report prp-review; do
   echo "=== $f ==="
-  diff <(sed 's|/ship:|/lril:|g; s|/ship-|/lril-|g' "$DST/$f.md" | grep -v '^<!-- VENDORED' | grep -v '^     project-specific') \
+  diff <(sed 's|/ship:|/lril:|g; s|/ship-|/lril-|g' "$DST/$f.md" \
+          | grep -v '^<!-- VENDORED' | grep -v '^     project-specific') \
        "$SRC/$f.md"
 done
 
 # 2. Re-copy, re-apply the namespace rewrite, then RE-APPLY edits 2-4 above by hand.
 ```
+
+A clean run of step 1 prints only the four intentional differences. Anything else is drift.
 
 Step 2's "by hand" is not laziness: a blind re-copy silently reintroduces the hardcoded `.agents/`
 paths and the dangling `/ship:validate` reference, and both fail quietly — the pipeline writes to a
@@ -68,7 +78,8 @@ directory the profile said not to use, or calls a command that does not exist. D
 
 ## If you would rather not carry copies
 
-Point the profile at the originals and the vendored files are ignored:
+Install the `lril` plugin from this same marketplace, point the profile at it, and the vendored files
+are ignored entirely:
 
 ```json
 {
