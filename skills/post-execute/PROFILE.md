@@ -69,13 +69,14 @@ Every field is optional.
     "deleteBranch": true
   },
 
-  // Slash commands to delegate to. Any that is absent is done inline instead.
+  // Slash commands to delegate to. OMIT THIS BLOCK to use the bundled /ship:* commands —
+  // it exists to OVERRIDE them with a different reviewer, not to enable them.
   "commands": {
     "commit": "/lril:commit",
     "codeReview": "/lril:code-review",
     "codeReviewFix": "/lril:code-review-fix",
     "executionReport": "/lril:execution-report",
-    "prReview": "/lril:prp-review"
+    "prReview": "/lril:prp-review <pr-number> --agents all"
   }
 }
 ```
@@ -99,9 +100,11 @@ separate test database. If yours needs a second invocation, put both in the stri
 approval GitHub will not let you give yourself. It is wrong anywhere a second person is expected to
 review. Default is `false`; set it deliberately.
 
-**`commands.*` are not dependencies.** They name slash commands the pipeline prefers when installed.
-With none of them present the pipeline still runs end to end — it just does the reading itself, and
-says so, because a specialist reviewer and a self-review are different levels of evidence.
+**`commands.*` is an override block, not a dependency list.** The five commands it names are
+**bundled with this plugin** ([`VENDORED.md`](../../VENDORED.md)), so omitting the block gives you the
+working `/ship:*` set. Set it only to point at a *different* reviewer. If an override names something
+uninstalled, the pipeline still runs — it does the reading inline and says so, because a specialist
+fan-out and a self-review are different levels of evidence.
 
 ## Examples
 

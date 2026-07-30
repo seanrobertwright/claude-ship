@@ -70,10 +70,19 @@ and reporting it as passed is the worst thing this pipeline could do.
 - **`gh`**, authenticated (`gh auth login`) — Phases 4 onward.
 - **`git`**, on a feature branch that is not the base branch.
 
-That's it. It prefers to delegate the commit/review/report steps to slash commands you name in
-`commands.*` (the `/lril:*` set, or your own), but **none of them is required** — with none
-installed it does the reading itself, and says so, because a specialist reviewer and a self-review
-are different levels of evidence.
+**That's it — no plugin dependencies.** The five commands the pipeline delegates to are bundled:
+
+| Command | Used at |
+| --- | --- |
+| `/ship:commit` | Phases 1, 3, 7 |
+| `/ship:code-review` | Phase 2 |
+| `/ship:code-review-fix` | Phases 3, 7 |
+| `/ship:execution-report` | Phase 2 |
+| `/ship:prp-review` | Phase 6 — multi-agent fan-out over the PR diff |
+
+They're vendored copies, with the provenance, the four changes made on the way in, and the re-sync
+procedure recorded in [`VENDORED.md`](VENDORED.md). Point `commands.*` in your profile at a different
+reviewer to override any of them.
 
 ## Two things it will not do
 
@@ -90,14 +99,24 @@ are different levels of evidence.
   plugin.json           # plugin manifest
   marketplace.json      # lets this repo serve as its own single-plugin marketplace
 commands/
-  post-execute.md       # /ship:post-execute — a thin wrapper
+  post-execute.md       # /ship:post-execute — a thin wrapper over the skill
+  commit.md             # ┐
+  code-review.md        # │ vendored — the pipeline's own delegates,
+  code-review-fix.md    # │ so the plugin is self-contained
+  execution-report.md   # │
+  prp-review.md         # ┘
 skills/post-execute/
   SKILL.md              # the pipeline — single source of truth
   PROFILE.md            # profile schema + field notes
 examples/
   420ai.json            # full worked example (monorepo, DB gate, CI-enforced projection)
   minimal.json          # small repo, npm test, squash merges
+VENDORED.md             # provenance, what was changed, how to re-sync
 ```
 
-The command is deliberately a **three-line wrapper** around the skill rather than a second copy of
-the phases. One source of truth; two entry points that cannot drift.
+`post-execute.md` is deliberately a **three-line wrapper** around the skill rather than a second copy
+of the phases. One source of truth; two entry points that cannot drift.
+
+The vendored five *are* copies, and they will drift from upstream — that's the accepted cost of
+self-containment. `VENDORED.md` records what changed and how to re-sync, so the drift stays
+deliberate.

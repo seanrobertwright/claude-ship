@@ -73,23 +73,32 @@ mode of this pipeline.
 states the gate command, the branching rule and the merge strategy directly. A profile that
 contradicts `CLAUDE.md` is wrong — say so and use `CLAUDE.md`.
 
-### Sub-command dependencies
+### Sub-commands — bundled, so this plugin has no external dependencies
 
-This pipeline delegates the review/commit steps to whatever the repo has. Resolve
-`commands.*` from the profile; when a configured command is **not installed**, do the work inline
-rather than failing — and **say which you did**, because "ran the specialist reviewer" and "read the
-diff myself" are different levels of evidence.
+The five commands this pipeline delegates to **ship with it** (see
+[`VENDORED.md`](../../VENDORED.md)). There is nothing to install and no degraded mode on a clean
+machine.
 
-| Step | Profile key | Inline fallback |
+| Step | Profile key | Bundled default |
 | --- | --- | --- |
-| Commit | `commands.commit` | Stage and commit directly, with a conventional-commit message |
-| Working-tree review | `commands.codeReview` | Read the full diff yourself and write the findings file |
-| Apply fixes | `commands.codeReviewFix` | Apply the selected fixes directly |
-| Report | `commands.executionReport` | Write a plain what-shipped/what-was-decided report |
-| PR review | `commands.prReview` | Read the PR diff yourself and write the findings |
+| Commit | `commands.commit` | `/ship:commit` |
+| Working-tree review | `commands.codeReview` | `/ship:code-review` |
+| Apply fixes | `commands.codeReviewFix` | `/ship:code-review-fix` |
+| Report | `commands.executionReport` | `/ship:execution-report` |
+| PR review | `commands.prReview` | `/ship:prp-review <pr-number> --agents all` |
 
-> The `/lril:*` command set is the original source of these; it is **not** a dependency. A repo with
-> none of them installed still runs the whole pipeline, just with you doing the reading.
+A profile may **override** any of these to point at a different reviewer (the upstream `/lril:*` set,
+a repo's own command, anything). Overrides are resolved exactly like every other profile field.
+
+**If a resolved command is missing** — an override naming something uninstalled, or a broken install —
+do the work inline rather than failing, and **state which you did in the final summary**. This matters
+most at Phase 6: `/ship:prp-review --agents all` fans out specialist agents over the PR diff, whereas
+an inline fallback is you reading it once, with full memory of the implementation's reasoning — which
+is precisely the familiarity that pass exists to defeat. "Ran the specialist reviewer" and "read the
+diff myself" are different levels of evidence and must never be reported as the same thing.
+
+**Announce the resolution at Phase 0b**, alongside the rest of the profile, so a degraded run is known
+before the work starts rather than discovered at Phase 6.
 
 ---
 
