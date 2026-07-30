@@ -1,0 +1,20 @@
+{
+  "name": "claude-ship",
+  "owner": {
+    "name": "Sean Wright",
+    "email": "seanrobertwright@gmail.com"
+  },
+  "metadata": {
+    "description": "Ship pipeline for Claude Code — takes finished work from a dirty tree to a merged PR without losing the review gates.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "ship",
+      "source": "./",
+      "description": "End-to-end ship pipeline: commit → code-review → report → PR → CI → deep review → merge, with a user-controlled triage gate at every review pass. Repo-agnostic; reads a per-repo profile.",
+      "category": "workflow",
+      "tags": ["workflow", "pull-request", "code-review", "ci", "release"]
+    }
+  ]
+}
