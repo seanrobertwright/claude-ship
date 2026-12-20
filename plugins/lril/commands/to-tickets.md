@@ -36,6 +36,17 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges** — the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
+**Derive the edges from the acceptance criteria, not from plan order.** For each criterion, ask: what must exist first? "Blocked by" names every ticket whose code must already be on the base branch for this ticket to be done: anything it extends, calls, migrates, replaces, or removes. A ticket that removes an old path is blocked by every ticket that builds its replacement.
+
+**Mark criteria only the operator can complete.** Check every acceptance criterion: can an unattended run complete it on its own branch? It can't when the criterion needs a push, a tag, a release or publish, a merge, a deploy, a change in an outside service or account (GitHub settings, secrets, environments, registries), a sign-in, a purchase, or a human judgement, such as a check in a live build or how something looks or reads. Start each such criterion with `[operator] `: the marker in lower case, first, then a space. Or split it into a criterion the run can prove locally plus an `[operator]` criterion for the rest. For example:
+
+```markdown
+- [ ] The release workflow passes its linter and a dry run
+- [ ] [operator] A trial release with a test version works from tag to draft
+```
+
+When an `lril-sdlc` implement run can't check a marked criterion, it lists the criterion with the steps to check it, and the run still publishes. The pull request carries it under "Left to the operator". Its gate refuses to defer any criterion without the marker, so an unmarked criterion must be met before the run publishes. Mark only what an automated run truly cannot do, and keep every other criterion unmarked.
+
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change — rename a column, retype a shared symbol — whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket — green is promised only there.
 
 ### 4. Quiz the user
@@ -49,7 +60,8 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct — does each ticket only depend on tickets that genuinely gate it?
+- Are the blocking edges correct — is each ticket blocked by every ticket it extends, calls, migrates, replaces, or removes, and only by those?
+- Is any criterion one only the operator can complete, still unmarked?
 - Should any tickets be merged or split further?
 
 Iterate until the user approves the breakdown.
@@ -77,6 +89,7 @@ Do NOT close or modify any parent issue.
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2
+- [ ] [operator] A criterion only the operator can complete (only when there is one)
 
 </local-ticket-template>
 
@@ -94,6 +107,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective —
 
 - [ ] Criterion 1
 - [ ] Criterion 2
+- [ ] [operator] A criterion only the operator can complete (only when there is one)
 
 ## Blocked by
 
