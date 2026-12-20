@@ -75,7 +75,9 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 4. **Grill (if needed).** If the request needs fleshing out, run the `/grilling` and `/domain-modeling` skills together — grill it into shape one question at a time, sharpening domain terms and updating `CONTEXT.md`/ADRs inline as decisions land.
 
 5. **Apply the outcome:**
-   - `ready-for-agent` — post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
+   - `ready-for-agent` — first run the two checks below and fix in the issue whatever fails. Then post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
+     - **Operator criteria.** Check every acceptance criterion: can an unattended run complete it on its own branch? It can't when it needs a push, a tag, a release or publish, a merge, a deploy, a change in an outside service or account (GitHub settings, secrets, environments, registries), a sign-in, a purchase, or a human judgement. Each such criterion must start with `[operator] ` (lower case, first, then a space), or be split into a criterion the run can prove locally plus an `[operator]` criterion. An `lril-sdlc` implement run reads the marks from the issue body only, never from comments, so fix them in the body.
+     - **Blocking edges.** For each criterion, ask: what must exist first? "Blocked by" must name every ticket whose code must already be on the base branch for this ticket to be done: anything it extends, calls, migrates, replaces, or removes. Check that each listed blocker is real, and that no open ticket the work needs is missing. Fix the edges on the tracker.
    - `ready-for-human` — same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info` — post triage notes (template below).
    - `wontfix` — close, with the comment depending on *why*:
@@ -86,7 +88,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 ## Quick state override
 
-If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent` without a grilling session, ask whether they want to write an agent brief.
+If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent`, still run its two checks first and report any fix. Without a grilling session, ask whether they want to write an agent brief.
 
 ## Needs-info template
 
